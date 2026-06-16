@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nordic Ski Simulator — Will Johnson</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #ffffff;
+            font-family: 'Arial', sans-serif;
+            color: #057df4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .top-nav {
+            width: 100%;
+            background: #161b22;
+            padding: 10px 20px;
+            display: flex;
+            gap: 20px;
+            border-bottom: 2px solid #057df4;
+        }
+
+        .top-nav a {
+            color: #057df4;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #057df4;
+            margin: 15px 0 5px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #8b949e;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        /* HUD bar */
+        .hud {
+            display: flex;
+            gap: 40px;
+            background: #ffffff;
+            border: 2px solid #30363d;
+            border-radius: 10px;
+            padding: 10px 30px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .hud span { color: #057df4; font-weight: bold; }
+
+        /* Canvas */
+        #gameCanvas {
+            border: 3px solid #057df4;
+            border-radius: 8px;
+            display: block;
+            background: #e8f4f8;
+            cursor: none;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            background: #057df4;
+            color: #fff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: #057df4; }
+        .btn.secondary { background: #21262d; border: 2px solid #057df4; }
+        .btn.secondary:hover { background: #30363d; }
+
+        /* Mobile arrow buttons */
+        .mobile-controls {
+            display: none;
+            gap: 15px;
+            margin-top: 12px;
+        }
+
+        .arrow-btn {
+            background: #21262d;
+            color: #057df4;
+            border: 2px solid #057df4;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Instructions */
+        .instructions {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            padding: 15px 25px;
+            margin-top: 15px;
+            max-width: 520px;
+            text-align: center;
+            color: #8b949e;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .instructions strong { color: #057df4; }
+
+        /* Overlay (start/game over screen) */
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(13,17,23,0.88);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            z-index: 10;
+        }
+
+        #overlay h2 { font-size: 2rem; color: #057df4; margin-bottom: 10px; }
+        #overlay p { color: #c9d1d9; margin-bottom: 20px; text-align: center; font-size: 1rem; line-height: 1.6; }
+        #overlay .big-score { font-size: 2.5rem; color: #fff; font-weight: bold; margin-bottom: 15px; }
+
+        .canvas-wrap { position: relative; }
+
+        @media (max-width: 560px) {
+            #gameCanvas { width: 340px; height: 480px; }
+            .mobile-controls { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <a href="index.html">← Portfolio</a>
+        <a href="scratch.html">Nordic Skiing Page</a>
+    </div>
+
+    <div class="game-container">
+        <h1>❄️ Nordic Ski Simulator</h1>
+        <p class="subtitle">Race down the course — dodge fallen skiers to survive!</p>
+
+        <div class="hud">
+            <div>Score: <span id="score">0</span></div>
+            <div>Lives: <span id="lives">❤️❤️❤️</span></div>
+            <div>Speed: <span id="speed">1x</span></div>
+            <div>Best: <span id="best">0</span></div>
+        </div>
+
+        <div class="canvas-wrap">
+            <canvas id="gameCanvas" width="520" height="560"></canvas>
+            <div id="overlay">
+                <h2>Nordic Ski Simulator</h2>
+                <p>
+                    You're racing down the trail.<br>
+                    <strong>Dodge the fallen skiers</strong> blocking your path!<br><br>
+                    ← → Arrow keys or A/D to steer<br>
+                    Mobile: tap the buttons below
+                </p>
+                <button class="btn" onclick="startGame()">Start Racing</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="startGame()">Restart</button>
+            <button class="btn secondary" onclick="togglePause()">Pause / Resume</button>
+        </div>
+
+        <div class="mobile-controls">
+            <button class="arrow-btn" id="leftBtn">◀</button>
+            <button class="arrow-btn" id="rightBtn">▶</button>
+        </div>
+
+        <div class="instructions">
+            <strong>How to play:</strong><br>
+            Use ← → arrow keys (or A/D) to steer your skier down the trail.<br>
+            Avoid the <strong>fallen skiers</strong> blocking the course.<br>
+            The longer you survive, the faster you go — and the higher your score!<br>
+            You have <strong>3 lives</strong>. Good luck! 🏔️
+        </div>
+    </div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// Game state
+let gameRunning = false;
+let paused = false;
+let animFrameId;
+let score = 0;
+let lives = 3;
+let bestScore = 0;
+let gameSpeed = 2;
+let frameCount = 0;
+let obstacles = [];
+let snowParticles = [];
+let keys = {};
+
+// Player
+const PLAYER_WIDTH = 28;
+const PLAYER_HEIGHT = 44;
+const LANE_COUNT = 5;
+const LANE_WIDTH = canvas.width / LANE_COUNT;
+
+let player = {
+    x: canvas.width / 2,
+    y: canvas.height - 100,
+    speed: 5,
+    invincible: 0
+};
+
+// Tree positions (decorative sides)
+const trees = [];
+for (let i = 0; i < 12; i++) {
+    trees.push({ x: Math.random() * 60 + 5, y: Math.random() * canvas.height });
+    trees.push({ x: canvas.width - Math.random() * 60 - 25, y: Math.random() * canvas.height });
+}
+
+// Snow particles init
+function initSnow() {
+    snowParticles = [];
+    for (let i = 0; i < 60; i++) {
+        snowParticles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 3 + 1,
+            speed: Math.random() * 1.5 + 0.5
+        });
+    }
+}
+
+function startGame() {
+    score = 0;
+    lives = 3;
+    gameSpeed = 2;
+    frameCount = 0;
+    obstacles = [];
+    player.x = canvas.width / 2;
+    player.invincible = 0;
+    paused = false;
+    gameRunning = true;
+    document.getElementById('overlay').style.display = 'none';
+    initSnow();
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    gameLoop();
+}
+
+function togglePause() {
+    if (!gameRunning) return;
+    paused = !paused;
+    if (!paused) gameLoop();
+}
+
+function gameOver() {
+    gameRunning = false;
+    if (score > bestScore) bestScore = score;
+    document.getElementById('best').textContent = bestScore;
+    const ov = document.getElementById('overlay');
+    ov.innerHTML = `
+        <h2>💥 Wiped Out!</h2>
+        <p>You hit too many fallen skiers!</p>
+        <div class="big-score">${score} pts</div>
+        <p style="color:#8b949e;font-size:0.9rem">Best: ${bestScore} pts</p>
+        <button class="btn" onclick="startGame()" style="margin-top:15px">Try Again 🎿</button>
+    `;
+    ov.style.display = 'flex';
+}
+
+// Spawn obstacle
+function spawnObstacle() {
+    const lane = Math.floor(Math.random() * LANE_COUNT);
+    const x = lane * LANE_WIDTH + LANE_WIDTH / 2;
+    obstacles.push({ x, y: -40, lane, wobble: Math.random() * Math.PI * 2 });
+}
+
+// Draw the ski trail (lane lines)
+function drawTrail() {
+    // Snow base
+    ctx.fillStyle = '#ddeef7';
+    ctx.fillRect(80, 0, canvas.width - 160, canvas.height);
+
+    // Groomed track lines
+    ctx.strokeStyle = '#b8d4e8';
+    ctx.lineWidth = 1;
+    for (let l = 1; l < LANE_COUNT; l++) {
+        ctx.beginPath();
+        ctx.setLineDash([10, 15]);
+        ctx.moveTo(l * LANE_WIDTH, 0);
+        ctx.lineTo(l * LANE_WIDTH, canvas.height);
+        ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Track borders
+    ctx.fillStyle = '#2d5a1b';
+    ctx.fillRect(0, 0, 80, canvas.height);
+    ctx.fillRect(canvas.width - 80, 0, 80, canvas.height);
+}
+
+// Draw a tree
+function drawTree(x, y) {
+    ctx.fillStyle = '#1a3a0a';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 14, y + 28);
+    ctx.lineTo(x + 14, y + 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#0f2206';
+    ctx.beginPath();
+    ctx.moveTo(x, y + 10);
+    ctx.lineTo(x - 18, y + 42);
+    ctx.lineTo(x + 18, y + 42);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#5c3a1e';
+    ctx.fillRect(x - 4, y + 42, 8, 12);
+    // Snow cap
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 7, y + 14);
+    ctx.lineTo(x + 7, y + 14);
+    ctx.closePath();
+    ctx.fill();
+}
+
+// Draw the player skier
+function drawPlayer() {
+    const x = player.x;
+    const y = player.y;
+
+    if (player.invincible > 0 && Math.floor(player.invincible / 5) % 2 === 0) return;
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.ellipse(x, y + PLAYER_HEIGHT / 2 + 5, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Skis
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(x - 14, y + PLAYER_HEIGHT - 6, 10, 5);
+    ctx.fillRect(x + 4, y + PLAYER_HEIGHT - 6, 10, 5);
+
+    // Body (blue suit)
+    ctx.fillStyle = '#1e40af';
+    ctx.fillRect(x - 9, y + 14, 18, 22);
+
+    // Legs
+    ctx.fillStyle = '#1e3a8a';
+    ctx.fillRect(x - 8, y + 33, 7, 10);
+    ctx.fillRect(x + 1, y + 33, 7, 10);
+
+    // Arms
+    ctx.fillStyle = '#1e40af';
+    ctx.fillRect(x - 16, y + 15, 7, 14);
+    ctx.fillRect(x + 9, y + 15, 7, 14);
+
+    // Head (helmet)
+    ctx.fillStyle = '#1e3a8a';
+    ctx.beginPath();
+    ctx.arc(x, y + 9, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Goggles
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(x - 8, y + 6, 16, 6);
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(x - 6, y + 7, 5, 4);
+    ctx.fillRect(x + 1, y + 7, 5, 4);
+
+    // Poles
+    ctx.strokeStyle = '#374151';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 16, y + 16);
+    ctx.lineTo(x - 22, y + 40);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 16, y + 16);
+    ctx.lineTo(x + 22, y + 40);
+    ctx.stroke();
+}
+
+// Draw a fallen skier obstacle
+function drawFallenSkier(ob) {
+    const x = ob.x;
+    const y = ob.y;
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.ellipse(x, y + 8, 28, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Skis (splayed out)
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(0.3);
+
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(-30, -4, 24, 5);
+    ctx.fillRect(6, 4, 24, 5);
+    ctx.restore();
+
+    // Body lying down
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(x - 18, y - 6, 36, 14);
+
+    // Head
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.arc(x + 20, y, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Goggles
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(x + 13, y - 4, 14, 6);
+
+    // Poles scattered
+    ctx.strokeStyle = '#374151';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - 10, y - 5);
+    ctx.lineTo(x - 30, y - 20);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 5, y + 8);
+    ctx.lineTo(x + 28, y + 24);
+    ctx.stroke();
+
+    // Warning X
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(x - 8, y - 18);
+    ctx.lineTo(x + 8, y - 30);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 8, y - 18);
+    ctx.lineTo(x - 8, y - 30);
+    ctx.stroke();
+}
+
+// Snow particles
+function drawSnow() {
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    snowParticles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+}
+
+function updateSnow() {
+    snowParticles.forEach(p => {
+        p.y += p.speed * (gameSpeed / 2);
+        p.x += Math.sin(frameCount * 0.02 + p.y) * 0.3;
+        if (p.y > canvas.height) { p.y = -5; p.x = Math.random() * canvas.width; }
+    });
+}
+
+// Update HUD
+function updateHUD() {
+    document.getElementById('score').textContent = score;
+    const heartMap = ['', '❤️', '❤️❤️', '❤️❤️❤️'];
+    document.getElementById('lives').textContent = lives > 0 ? heartMap[lives] : '💀';
+    document.getElementById('speed').textContent = gameSpeed.toFixed(1) + 'x';
+    document.getElementById('best').textContent = bestScore;
+}
+
+// COLLISION
+function checkCollisions() {
+    obstacles.forEach((ob, i) => {
+        const dx = Math.abs(ob.x - player.x);
+        const dy = Math.abs(ob.y - player.y);
+        if (dx < 24 && dy < 22 && player.invincible <= 0) {
+            lives--;
+            player.invincible = 90; // 1.5s of invincibility
+            obstacles.splice(i, 1);
+            if (lives <= 0) gameOver();
+        }
+    });
+}
+
+function gameLoop() {
+    if (!gameRunning || paused) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Forest sides
+    ctx.fillStyle = '#1a3a0a';
+    ctx.fillRect(0, 0, 80, canvas.height);
+    ctx.fillRect(canvas.width - 80, 0, 80, canvas.height);
+
+    // Draw trail
+    drawTrail();
+
+    // Moving speed lines (sense of motion)
+    ctx.strokeStyle = 'rgba(180,210,230,0.5)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+        const lx = 80 + Math.random() * (canvas.width - 160);
+        const ly = (frameCount * gameSpeed * 3 + i * 80) % canvas.height;
+        ctx.beginPath();
+        ctx.moveTo(lx, ly);
+        ctx.lineTo(lx, ly + 20);
+        ctx.stroke();
+    }
+
+    // Trees
+    trees.forEach(t => {
+        t.y = (t.y + gameSpeed * 0.7) % (canvas.height + 50);
+        drawTree(t.x, t.y);
+    });
+
+    // Snow
+    updateSnow();
+    drawSnow();
+
+    // Player movement
+    if ((keys['ArrowLeft'] || keys['a']) && player.x > 90) player.x -= player.speed;
+    if ((keys['ArrowRight'] || keys['d']) && player.x < canvas.width - 90) player.x += player.speed;
+
+    // Obstacles
+    frameCount++;
+    if (player.invincible > 0) player.invincible--;
+
+    // Spawn obstacles — faster spawning as speed increases
+    const spawnRate = Math.max(40, 100 - gameSpeed * 8);
+    if (frameCount % Math.floor(spawnRate) === 0) spawnObstacle();
+
+    // Update + draw obstacles
+    obstacles.forEach((ob, i) => {
+        ob.y += gameSpeed * 1.4;
+        if (ob.y > canvas.height + 50) {
+            obstacles.splice(i, 1);
+            score += 10;
+        }
+        drawFallenSkier(ob);
+    });
+
+    // Draw player on top
+    drawPlayer();
+
+    // Score & speed increase
+    score++;
+    gameSpeed = 2 + Math.floor(score / 300) * 0.4;
+    if (gameSpeed > 8) gameSpeed = 8;
+
+    checkCollisions();
+    updateHUD();
+
+    animFrameId = requestAnimationFrame(gameLoop);
+}
+
+// Keyboard events
+document.addEventListener('keydown', e => { keys[e.key] = true; });
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+// Mobile buttons
+document.getElementById('leftBtn').addEventListener('touchstart', () => { keys['ArrowLeft'] = true; });
+document.getElementById('leftBtn').addEventListener('touchend', () => { keys['ArrowLeft'] = false; });
+document.getElementById('rightBtn').addEventListener('touchstart', () => { keys['ArrowRight'] = true; });
+document.getElementById('rightBtn').addEventListener('touchend', () => { keys['ArrowRight'] = false; });
+
+// Also support mouse/click for mobile buttons
+document.getElementById('leftBtn').addEventListener('mousedown', () => { keys['ArrowLeft'] = true; });
+document.getElementById('leftBtn').addEventListener('mouseup', () => { keys['ArrowLeft'] = false; });
+document.getElementById('rightBtn').addEventListener('mousedown', () => { keys['ArrowRight'] = true; });
+document.getElementById('rightBtn').addEventListener('mouseup', () => { keys['ArrowRight'] = false; });
+</script>
+
+</body>
+</html>

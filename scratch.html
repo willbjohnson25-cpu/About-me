@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nordic Skiing — Will Johnson</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- NAVIGATION back to main site -->
+    <div class="top-nav">
+        <a href="index.html">← Back to Portfolio</a>
+        <a href="app.html"> Play Ski Game</a>
+    </div>
+
+    <!-- HERO SECTION with background image -->
+    <div class="hero-section" id="top">
+        <div class="hero-content">
+            <h1>Nordic Skiing</h1>
+            <p>The most complete sport on earth.</p>
+            <a href="#about" class="hero-btn">Explore ↓</a>
+        </div>
+    </div>
+
+    <!-- ABOUT SECTION -->
+    <div class="content-wrapper" id="about">
+
+        <div class="section-div">
+            <h2>What is Nordic Skiing?</h2>
+            <p>
+                Nordic skiing (also called cross-country skiing) is one of the oldest and most demanding sports in the world. 
+                Unlike downhill skiing, <strong>you power yourself</strong>. No chairlifts. 
+                Just you, your poles, your skis, and miles of groomed track winding through the forests.
+            </p>
+            <p>
+                I grew up racing in Jackson, Wyoming, surrounded by the Grand Teton Range. I competed with the 
+                Intermountain Division (IMD) team and qualified twice for Junior Nordic Ski Nationals.
+            </p>
+
+            <!-- MY RACING PHOTOS -->
+            <img src="Nordic_skiing_pictures.png" alt="Will Johnson Nordic Skiing at Nationals" class="main-img">
+            <p class="img-caption">Me racing and at Junior National Championships with the IMD team.</p>
+        </div>
+
+        <!-- ON-PAGE ANCHOR SECTION -->
+        <div class="section-div" id="why-nordic">
+            <h2>Why Nordic Skiing is the Ultimate Sport</h2>
+            <p>Most people don't realize how physically demanding (and rewarding) nordic skiing really is. Here's why it's special:</p>
+
+            <!-- ORDERED LIST containing UNORDERED LIST (required element) -->
+            <ol class="main-list">
+                <li>
+                    <strong>Total Body Workout</strong>
+                    <ul>
+                        <li>Uses arms, legs, core, and back simultaneously</li>
+                        <li>Classic technique mimics walking/running motion on snow</li>
+                        <li>Skate skiing uses lateral push, it is like speed skating on skis</li>
+                        <li>Engages more muscle groups than almost any other sport</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Two Disciplines — Sprint &amp; Distance</strong>
+                    <ul>
+                        <li>Sprint: explosive 1–2 minute efforts, head-to-head heats</li>
+                        <li>Distance: races from 5km to 50km requiring elite endurance</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>The Best Cardio on the Planet</strong>
+                    <ul>
+                        <li>Nordic skiers have the highest recorded VO2 max values of any athletes</li>
+                        <li>Bjørn Dæhlie (Norway) recorded a VO2 max of 96 ml/kg/min</li>
+                        <li>Top skiers train 700–900 hours per year</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Nature Immersion</strong>
+                    <ul>
+                        <li>Racing through pine forests in total silence</li>
+                        <li>A connection to winter that most people never experience</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <!-- YOUTUBE VIDEO SECTION (required element) -->
+        <div class="section-div video-section" id="video">
+            <h2>Watch the King of Nordic Skiing</h2>
+            <p>
+                Johannes Høsflot Klæbo is to nordic skiing what LeBron James is to basketball. 
+                Norway's greatest ever sprinter, multiple Olympic gold medalist, and the most dominant 
+                cross-country skier alive. Watch him race:
+            </p>
+            <div class="video-wrapper">
+                <iframe
+                    width="100%"
+                    height="450"
+                    src="https://www.youtube.com/embed/Y04nQWiQ6XA"
+                    title="YouTube video player"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerpolicy="strict-origin-when-cross-origin"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </div>
+
+        <!-- TABLEAU SECTION (required element) -->
+        <div class="section-div" id="tableau">
+            <h2>Winter Olympics Cross-Country Skiing Data</h2>
+            <p>Explore Olympic cross-country skiing results and trends in this interactive Tableau visualization:</p>
+            <div class="tableau-wrapper">
+                <div class='tableauPlaceholder' id='viz1' style='position: relative'>
+                    <noscript>
+                        <a href='#'>
+                            <img alt='Cross Country Skiing' src='https://public.tableau.com/static/images/Wi/WinterOlympicsCrossCountrySkiing/CrossCountrySkiing/1_rss.png' style='border: none' />
+                        </a>
+                    </noscript>
+                    <object class='tableauViz' style='display:none;'>
+                        <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+                        <param name='embed_code_version' value='3' />
+                        <param name='site_root' value='' />
+                        <param name='name' value='WinterOlympicsCrossCountrySkiing/CrossCountrySkiing' />
+                        <param name='tabs' value='no' />
+                        <param name='toolbar' value='yes' />
+                        <param name='animate_transition' value='yes' />
+                        <param name='display_static_image' value='yes' />
+                        <param name='display_spinner' value='yes' />
+                        <param name='display_overlay' value='yes' />
+                        <param name='display_count' value='yes' />
+                        <param name='language' value='en-US' />
+                    </object>
+                </div>
+                <script type='text/javascript'>
+                    var divElement = document.getElementById('viz1');
+                    var vizElement = divElement.getElementsByTagName('object')[0];
+                    vizElement.style.width='100%';
+                    vizElement.style.height='600px';
+                    var scriptElement = document.createElement('script');
+                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                    vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                </script>
+            </div>
+        </div>
+
+        <!-- FUN FACTS SECTION -->
+        <div class="section-div facts-div" id="facts">
+            <h2>Cool Nordic Skiing Facts</h2>
+            <div class="facts-grid">
+                <div class="fact-card">
+                    <h3>5,000+ Years Old</h3>
+                    <p>Cave paintings in Norway show people on skis making it one of the oldest forms of human transportation.</p>
+                </div>
+                <div class="fact-card">
+                    <h3>Highest VO2 Max</h3>
+                    <p>Cross-country skiers consistently record the world's highest aerobic capacity among all athletes.</p>
+                </div>
+                <div class="fact-card">
+                    <h3>Norway Dominates</h3>
+                    <p>Norway has won more Winter Olympic medals in nordic skiing than any other country in history.</p>
+                </div>
+                <div class="fact-card">
+                    <h3>The Vasaloppet</h3>
+                    <p>Sweden's Vasaloppet is 90km long: the world's largest cross-country ski race with 15,000+ participants.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANCHOR LINK back to top -->
+        <div class="section-div text-center-div">
+            <a href="#top" class="anchor-link">↑ Back to Top</a>
+            <a href="app.html" class="anchor-link game-link">🎿 Play the Ski Game</a>
+            <a href="index.html" class="anchor-link">← Back to Portfolio</a>
+        </div>
+
+    </div><!-- end content-wrapper -->
+
+    <footer class="scratch-footer">
+        <p>© 2026 Will Johnson | Nordic Skier | BYU Pre-Business</p>
+    </footer>
+
+</body>
+</html>
